@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz Ano Novo 2027!</title>
+<meta name="claude:search" content="Cartão animado de Ano Novo 2027 em português, em tela cheia, com fogos de artifício, balões e confetes sobre um céu noturno.">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: rgb(10, 12, 30); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="festa" role="img" aria-label="Feliz Ano Novo! Um Próspero 2027! Fogos, balões e confetes."></canvas>
+<script>
+(() => {
+  const canvas = document.getElementById("festa");
+  const ctx = canvas.getContext("2d");
+  let w, h;
+
+  function ajustar() {
+    const dpr = window.devicePixelRatio || 1;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  ajustar();
+  window.addEventListener("resize", ajustar);
+
+  const cores = ["#ff0000", "#ffff00", "#00ffff", "#ff00ff", "#ffa500", "#00ff00", "#ff69b4"];
+  const rand = (n) => Math.floor(Math.random() * n);
+  const corAleatoria = () => cores[rand(cores.length)];
+
+  const baloes = Array.from({ length: 15 }, () => ({
+    x: rand(Math.max(1, w)), y: h + rand(400), v: 1 + rand(3), cor: corAleatoria()
+  }));
+
+  const confetes = Array.from({ length: 100 }, () => ({
+    x: rand(Math.max(1, w)), y: rand(Math.max(1, h)),
+    vy: 1.5 + Math.random() * 2.5, t: 5 + rand(6), cor: corAleatoria()
+  }));
+
+  const fogos = [];
+  const particulas = [];
+
+  function explodir(x, y, cor) {
+    for (let i = 0; i < 45; i++) {
+      const ang = (Math.PI * 2 * i) / 45 + Math.random() * 0.2;
+      const vel = 1.5 + Math.random() * 3.5;
+      particulas.push({ x, y, vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, a: 1, cor });
+    }
+  }
+
+  function circulo(x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Toque ou clique para soltar um fogo
+  canvas.addEventListener("pointerdown", (e) => explodir(e.clientX, e.clientY, corAleatoria()));
+
+  function loop() {
+    ctx.fillStyle = "rgb(10, 12, 30)";
+    ctx.fillRect(0, 0, w, h);
+
+    if (rand(35) === 0) {
+      fogos.push({
+        x: rand(Math.max(1, w - 100)) + 50,
+        y: h,
+        v: 7 + Math.random() * 4,
+        alvo: 80 + rand(Math.max(1, Math.min(220, h - 150))),
+        cor: corAleatoria()
+      });
+    }
+
+    for (let i = fogos.length - 1; i >= 0; i--) {
+      const f = fogos[i];
+      f.y -= f.v;
+      ctx.fillStyle = f.cor;
+      circulo(f.x, f.y, 3);
+      if (f.y <= f.alvo) {
+        explodir(f.x, f.y, f.cor);
+        fogos.splice(i, 1);
+      }
+    }
+
+    for (let i = particulas.length - 1; i >= 0; i--) {
+      const p = particulas[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.08;
+      p.a -= 4 / 255;
+      if (p.a <= 0) { particulas.splice(i, 1); continue; }
+      ctx.globalAlpha = p.a;
+      ctx.fillStyle = p.cor;
+      circulo(p.x, p.y, 2.5);
+      ctx.globalAlpha = 1;
+    }
+
+    for (const b of baloes) {
+      b.y -= b.v;
+      if (b.y < -60) {
+        b.x = rand(Math.max(1, w - 42));
+        b.y = h + rand(100);
+      }
+      ctx.fillStyle = ctx.strokeStyle = b.cor;
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.y, 21, 27, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y + 27);
+      ctx.quadraticCurveTo(b.x + 8, b.y + 40, b.x, b.y + 55);
+      ctx.stroke();
+    }
+
+    for (const c of confetes) {
+      c.y += c.vy;
+      c.x += Math.sin(c.y / 20) * 1.5;
+      if (c.y > h) {
+        c.y = -10;
+        c.x = rand(Math.max(1, w));
+      }
+      ctx.fillStyle = c.cor;
+      ctx.fillRect(c.x, c.y, c.t, c.t / 2 + 2);
+    }
+
+    const escala = Math.min(1.6, w / 400);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `bold ${44 * escala}px sans-serif`;
+    ctx.fillStyle = "#ffd700";
+    ctx.fillText("Feliz Ano Novo!", w / 2, h / 2 - 20 * escala);
+    ctx.font = `bold ${32 * escala}px sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Um Próspero 2027!", w / 2, h / 2 + 34 * escala);
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+</script>
+</body>
+</html>
